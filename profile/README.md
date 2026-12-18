@@ -18,6 +18,6 @@ technology.
 
 - Local first: what can run on your own hardware does, and nothing is sent anywhere you did not choose.
 - No statistics, no accounts we did not ask you for, no features described before they work.
-- Every release is built and checked in public CI, with a list of its contents (SBOM) and checksums.
+- Every release is built and checked in CI, with a list of its contents (SBOM) and checksums.
 
 Security problems: see [SECURITY.md](https://github.com/Xnett-Dev/.github/blob/main/SECURITY.md). Report them privately, not as issues.
