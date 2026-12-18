@@ -26,16 +26,16 @@ from fontTools.ttLib import TTFont
 BRAND = Path(__file__).resolve().parent
 
 # The palette. Accents are used sparingly: blue for the mark, green for the cursor only.
-BG = "#090D12"
-SURFACE = "#111827"
-BORDER = "#263244"
-TEXT = "#F1F5F9"
-MUTED = "#94A3B8"
-BLUE = "#3B82F6"
-BLUE_LIGHT = "#60A5FA"
-GREEN = "#34D399"
-INK_LIGHT = "#0B1220"      # text on light backgrounds
-MUTED_LIGHT = "#475569"
+BG = "#0A0A0A"      # Ops Center --background 0 0% 4%
+SURFACE = "#121212"  # --card 0 0% 7%
+BORDER = "#383838"   # --border-strong 0 0% 22%
+TEXT = "#E9E9E7"     # --foreground 40 6% 91%
+MUTED = "#A19F9B"    # --muted-foreground 40 3% 62%
+BLUE = "#0DA2E7"     # --primary 199 89% 48%
+BLUE_LIGHT = "#35B7F3"  # sky 199 89% 58%, the xnloom accent
+GREEN = "#29BC5F"    # --status-ok 142 64% 45%
+INK_LIGHT = "#0B0D12"      # text on light backgrounds
+MUTED_LIGHT = "#55524D"
 
 WORDMARK = ("JetBrains Mono", 700, -0.02)  # family, weight, letter spacing in em
 TAGLINE = "Local-first AI and infrastructure tools."
@@ -87,7 +87,7 @@ def glyph() -> str:
 
 def tile(uid: str, x=24, y=24, size=464, rx=108, stroke=8) -> str:
     return (f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="0" y2="1">'
-            f'<stop offset="0" stop-color="#151E2E"/><stop offset="1" stop-color="#0D131D"/></linearGradient></defs>\n'
+            f'<stop offset="0" stop-color="#1C1C1C"/><stop offset="1" stop-color="#101010"/></linearGradient></defs>\n'
             f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="{rx}" fill="url(#{uid})"'
             + (f' stroke="{BORDER}" stroke-width="{stroke}"' if stroke else "") + "/>")
 
@@ -170,20 +170,22 @@ def rays(W: float, color: str, peak: float) -> str:
 
 def banner(mono: Face, inter: Face, light: bool) -> str:
     W, H = 1280, 400
-    bg0, bg1 = ("#F8FAFC", "#EEF2F7") if light else ("#0B1119", BG)
+    bg0, bg1 = ("#FAFAF9", "#F0EFED") if light else ("#0F0F0F", BG)
     ink, muted = (INK_LIGHT, MUTED_LIGHT) if light else (TEXT, MUTED)
     parts = [f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{bg0}"/>'
              f'<stop offset="1" stop-color="{bg1}"/></linearGradient>'
              f'<radialGradient id="glow" cx="200" cy="200" r="380" gradientUnits="userSpaceOnUse">'
-             f'<stop offset="0" stop-color="{BLUE}" stop-opacity="{.10 if light else .16}"/>'
+             f'<stop offset="0" stop-color="{BLUE}" stop-opacity="{.10 if light else .07}"/>'
              f'<stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></radialGradient>'
              f'<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">'
              f'<stop offset="0" stop-color="#FFFFFF" stop-opacity="{.75 if light else .08}"/>'
              f'<stop offset="1" stop-color="#FFFFFF" stop-opacity="{.35 if light else .02}"/></linearGradient>'
              f'<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">'
-             f'<stop offset="0" stop-color="{"#94A3B8" if light else "#FFFFFF"}" stop-opacity="{.7 if light else .22}"/>'
-             f'<stop offset="1" stop-color="{"#94A3B8" if light else "#FFFFFF"}" stop-opacity="{.3 if light else .06}"/>'
+             f'<stop offset="0" stop-color="{"#A19F9B" if light else "#FFFFFF"}" stop-opacity="{.7 if light else .22}"/>'
+             f'<stop offset="1" stop-color="{"#A19F9B" if light else "#FFFFFF"}" stop-opacity="{.3 if light else .06}"/>'
              f'</linearGradient>'
+             f'<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1C1C"/>'
+             f'<stop offset="1" stop-color="#101010"/></linearGradient>'
              f'<linearGradient id="div" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{muted}" stop-opacity="0"/>'
              f'<stop offset=".5" stop-color="{muted}" stop-opacity="{.3 if light else .7}"/><stop offset="1" stop-color="{muted}" '
              f'stop-opacity="0"/></linearGradient></defs>',
@@ -193,7 +195,9 @@ def banner(mono: Face, inter: Face, light: bool) -> str:
              wave(W, H, BLUE_LIGHT if not light else BLUE, .55 if not light else .45)]
     # The glass tile with the glyph.
     tx, ty, ts = 104, 104, 192
-    parts.append(f'<rect x="{tx}" y="{ty}" width="{ts}" height="{ts}" rx="46" fill="url(#glass)" stroke="url(#rim)" '
+    # Dark: the same tile as the avatar (Ops Center's raised surface), so mark, avatar and banner match.
+    tile = 'url(#tile)' if not light else 'url(#glass)'
+    parts.append(f'<rect x="{tx}" y="{ty}" width="{ts}" height="{ts}" rx="46" fill="{tile}" stroke="url(#rim)" '
                  f'stroke-width="1.5"/>')
     parts.append(f'<g transform="translate({tx + 12} {ty + 12}) scale({(ts - 24) / 512:.5f})">{glyph()}</g>')
     # Divider, wordmark and tagline.
@@ -208,8 +212,8 @@ def banner(mono: Face, inter: Face, light: bool) -> str:
 def icons() -> dict[str, str]:
     """Product icons, 48 x 48, shown at 24: the same tile, each product's own symbol."""
     def tile48(uid):
-        return (f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151E2E"/>'
-                f'<stop offset="1" stop-color="#0D131D"/></linearGradient></defs>'
+        return (f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1C1C"/>'
+                f'<stop offset="1" stop-color="#101010"/></linearGradient></defs>'
                 f'<rect x="1" y="1" width="46" height="46" rx="11" fill="url(#{uid})" stroke="{BORDER}" stroke-width="2"/>')
     out = {}
     xnloom = (BRAND / "xnloom-mark.svg").read_text().split("\n", 1)[1].rsplit("</svg>", 1)[0]

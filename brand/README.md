@@ -27,17 +27,19 @@ The LayerSmith icon is LayerSmith's own mark (MIT, from its repository) on the s
 
 ## Colours
 
+The same colours as the interfaces of the Xnett products: neutral black surfaces, warm light text, one sky blue and a green for "ok".
+
 | Name | Value | Use |
 |---|---|---|
-| Background | `#090D12` | pages, the banner |
-| Surface | `#111827` | raised areas; the tile runs `#151E2E` → `#0D131D` |
-| Border | `#263244` | lines, the tile's edge |
-| Text | `#F1F5F9` | the wordmark and text on dark |
-| Muted | `#94A3B8` | the tagline, secondary text |
-| Blue | `#3B82F6` | the mark's links |
-| Light blue | `#60A5FA` | the mark's nodes, the banner's dots and light |
-| Green | `#34D399` | the cursor, and little else |
-| Ink on light | `#0B1220`, muted `#475569` | the wordmark and text on light |
+| Background | `#0A0A0A` | pages, the banner |
+| Surface | `#121212` | raised areas; the tile runs `#1C1C1C` → `#101010` in the avatar and the banner alike |
+| Border | `#383838` | lines, the tile's edge |
+| Text | `#E9E9E7` | the wordmark and text on dark |
+| Muted | `#A19F9B` | the tagline, secondary text |
+| Blue | `#0DA2E7` | the mark's links |
+| Light blue | `#35B7F3` | the mark's nodes, the banner's dots and light |
+| Green | `#29BC5F` | the cursor, and little else |
+| Ink on light | `#0B0D12`, muted `#55524D` | the wordmark and text on light |
 
 Accents are used sparingly. No purple, no gradient or glow on the wordmark.
 
