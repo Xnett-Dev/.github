@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: A security problem
-    url: https://github.com/xnett/.github/blob/main/SECURITY.md
+    url: https://github.com/Xnett-Dev/.github/blob/main/SECURITY.md
     about: Report it privately, not as an issue.
