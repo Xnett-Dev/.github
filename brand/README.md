@@ -23,7 +23,7 @@ woven from strands, so the two sit together without repeating each other.
 | `icons/` | 48 × 48 product icons, shown at 24: one tile, each product's own symbol |
 | `xnloom-mark.svg`, `xnloom-mark-512.png`, `xnloom-logo-on-dark.svg`, `xnloom-logo-on-light.svg` | xnloom's logo, copied from the xnloom repository, where it is made |
 
-The LayerSmith icon is LayerSmith's own mark (MIT, from its repository) on the shared tile.
+The LayerSmith icon is LayerSmith's own mark (MIT, from its repository) on the shared tile; it and the xnloom mark are drawn here in the same Ops Center blues as the rest.
 
 ## Colours
 

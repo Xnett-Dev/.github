@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="xnloom">
 <defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1C1C"/><stop offset="1" stop-color="#101010"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="11" fill="url(#t)" stroke="#383838" stroke-width="2"/><g transform="translate(10 10.56) scale(.28)">  <defs>
-    <linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1150f0"/><stop offset=".5" stop-color="#19a9ff"/><stop offset="1" stop-color="#1cc4ff"/></linearGradient>
-    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b50e8"/><stop offset=".5" stop-color="#22a6ff"/><stop offset="1" stop-color="#0a55ea"/></linearGradient>
-    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0530c8"/><stop offset=".5" stop-color="#2b86ff"/><stop offset="1" stop-color="#0636d8"/></linearGradient>
-    <linearGradient id="d" x1="0" y1="1" x2="1" y2="1"><stop offset="0" stop-color="#0a3fc4"/><stop offset=".45" stop-color="#1cb4ff"/><stop offset="1" stop-color="#0b46ee"/></linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0C8CCB"/><stop offset=".5" stop-color="#0DA2E7"/><stop offset="1" stop-color="#35B7F3"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B7DB5"/><stop offset=".5" stop-color="#0DA2E7"/><stop offset="1" stop-color="#0C8CCB"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#085A82"/><stop offset=".5" stop-color="#0C96D9"/><stop offset="1" stop-color="#0A6A99"/></linearGradient>
+    <linearGradient id="d" x1="0" y1="1" x2="1" y2="1"><stop offset="0" stop-color="#085A82"/><stop offset=".45" stop-color="#22ADEE"/><stop offset="1" stop-color="#0B7DB5"/></linearGradient>
   </defs>
   <g fill="none" stroke-width="13.5" stroke-linejoin="round">
     <path stroke="url(#a)" d="M19 5.500 45.500 31.500Q50 36 54.500 31.500L81 5.500"/>

@@ -209,6 +209,12 @@ def banner(mono: Face, inter: Face, light: bool) -> str:
     return svg(W, H, "\n".join(parts), "xnett: " + TAGLINE)
 
 
+# xnloom's own mark colours (dark to light) -> Ops Center: primary 199 89% 30/38/48%, sky 199 89% 58%
+OPS_BLUES = {"#0530c8": "#085A82", "#0636d8": "#0A6A99", "#0a3fc4": "#085A82", "#0b46ee": "#0B7DB5", "#0b50e8": "#0B7DB5",
+             "#0a55ea": "#0C8CCB", "#1150f0": "#0C8CCB", "#19a9ff": "#0DA2E7", "#1cb4ff": "#22ADEE", "#22a6ff": "#0DA2E7",
+             "#2b86ff": "#0C96D9", "#1cc4ff": "#35B7F3"}
+AMBER = "#F59E0B"   # Ops Center --status-warning 38 92% 50%
+
 def icons() -> dict[str, str]:
     """Product icons, 48 x 48, shown at 24: the same tile, each product's own symbol."""
     def tile48(uid):
@@ -217,6 +223,9 @@ def icons() -> dict[str, str]:
                 f'<rect x="1" y="1" width="46" height="46" rx="11" fill="url(#{uid})" stroke="{BORDER}" stroke-width="2"/>')
     out = {}
     xnloom = (BRAND / "xnloom-mark.svg").read_text().split("\n", 1)[1].rsplit("</svg>", 1)[0]
+    # In the colours of the Ops Center interface: the mark's dark-to-light blues become Ops Center's sky ramp.
+    for dark, ops in OPS_BLUES.items():
+        xnloom = xnloom.replace(dark, ops)
     out["xnloom.svg"] = svg(48, 48, tile48("t") + f'<g transform="translate(10 10.56) scale(.28)">{xnloom}</g>', "xnloom")
     # Model profiles: three sliders, set differently.
     sliders = "".join(f'<path d="M12 {y}H36" stroke="{BORDER}" stroke-width="3" stroke-linecap="round"/>'
@@ -232,9 +241,9 @@ def icons() -> dict[str, str]:
              f'<path d="M25 34H34"/></g>')
     out["xnloom-skills.svg"] = svg(48, 48, tile48("t") + steps, "xnloom skills")
     # LayerSmith keeps its own identity: its mark (MIT, from its repository) on the same tile.
-    layersmith = (f'<g transform="translate(9 9) scale(.9375)"><path d="M1 6.5H31V13.5H14Z" fill="#67E3F0"/>'
-                  f'<path d="M12 15.5H26V21.5H12Z" fill="#14C2DA"/><path d="M8 23.5H30L31.5 30.5H6.5Z" fill="#0E8FA3"/>'
-                  f'<path d="M22 0 23 2.5 25.5 3.5 23 4.5 22 7 21 4.5 18.5 3.5 21 2.5Z" fill="#F59E0B"/></g>')
+    layersmith = (f'<g transform="translate(9 9) scale(.9375)"><path d="M1 6.5H31V13.5H14Z" fill="{BLUE_LIGHT}"/>'
+                  f'<path d="M12 15.5H26V21.5H12Z" fill="{BLUE}"/><path d="M8 23.5H30L31.5 30.5H6.5Z" fill="#0B7DB5"/>'
+                  f'<path d="M22 0 23 2.5 25.5 3.5 23 4.5 22 7 21 4.5 18.5 3.5 21 2.5Z" fill="{AMBER}"/></g>')
     out["layersmith.svg"] = svg(48, 48, tile48("t") + layersmith, "LayerSmith")
     return {f"icons/{k}": v for k, v in out.items()}
 
