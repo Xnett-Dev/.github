@@ -1,5 +1,5 @@
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/xnett-banner-light.png">
+  <source media="(prefers-color-scheme: light)" srcset="[https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/xnett-banner-light.png](https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/xnett-banner.png)">
   <img src="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/xnett-banner.png" alt="xnett: Local-first AI and infrastructure tools." width="100%">
 </picture>
 
