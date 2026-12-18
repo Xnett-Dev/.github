@@ -1,0 +1,279 @@
+"""Draws Xnett's brand files: the mark, the avatar, the favicons, the logos, the profile banner and the product icons.
+
+Text is set as outlines, so every file looks the same with or without the fonts installed. The fonts are JetBrains Mono
+(the wordmark) and Inter (the tagline), both under the SIL Open Font License 1.1; pass the folder that holds their variable
+latin files as fontsource ships them (jetbrains-mono-latin-wght-normal.woff2, inter-latin-wght-normal.woff2):
+
+    python brand/make.py --fonts DIR            # writes the SVG files in brand/
+    python brand/make.py --fonts DIR --check    # exit 1 when a file differs from what would be written
+    node brand/render.mjs                       # draws the PNG files from the SVGs (needs Playwright)
+    python brand/make.py --optimize             # makes the banner PNGs smaller (needs Pillow)
+
+Needs fonttools, brotli and uharfbuzz.
+"""
+import argparse
+import io
+import math
+import sys
+from pathlib import Path
+
+import uharfbuzz as hb
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+BRAND = Path(__file__).resolve().parent
+
+# The palette. Accents are used sparingly: blue for the mark, green for the cursor only.
+BG = "#090D12"
+SURFACE = "#111827"
+BORDER = "#263244"
+TEXT = "#F1F5F9"
+MUTED = "#94A3B8"
+BLUE = "#3B82F6"
+BLUE_LIGHT = "#60A5FA"
+GREEN = "#34D399"
+INK_LIGHT = "#0B1220"      # text on light backgrounds
+MUTED_LIGHT = "#475569"
+
+WORDMARK = ("JetBrains Mono", 700, -0.02)  # family, weight, letter spacing in em
+TAGLINE = "Local-first AI and infrastructure tools."
+
+
+def n(v: float) -> str:
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+class Face:
+    def __init__(self, path: Path):
+        font = TTFont(path)
+        font.flavor = None
+        raw = io.BytesIO()
+        font.save(raw)
+        self.tt = TTFont(io.BytesIO(raw.getvalue()))
+        self.hb = hb.Font(hb.Face(raw.getvalue()))
+        self.upem = self.tt["head"].unitsPerEm
+
+    def text(self, words: str, size: float, weight: int, tracking: float = 0.0):
+        """Outlines of `words` with the left end of the baseline at 0,0 (y downwards), and the ink box."""
+        self.hb.set_variations({"wght": weight})
+        buf = hb.Buffer()
+        buf.add_str(words)
+        buf.guess_segment_properties()
+        hb.shape(self.hb, buf, {"kern": True, "liga": True})
+        glyphs = self.tt.getGlyphSet(location={"wght": weight})
+        order = self.tt.getGlyphOrder()
+        scale = size / self.upem
+        pen, box = SVGPathPen(glyphs, ntos=n), BoundsPen(glyphs)
+        x = 0.0
+        infos, positions = buf.glyph_infos, buf.glyph_positions
+        for i, (info, pos) in enumerate(zip(infos, positions)):
+            at = (scale, 0, 0, -scale, (x + pos.x_offset) * scale, -pos.y_offset * scale)
+            glyphs[order[info.codepoint]].draw(TransformPen(pen, at))
+            glyphs[order[info.codepoint]].draw(TransformPen(box, at))
+            x += pos.x_advance + (tracking * self.upem if i < len(infos) - 1 else 0)
+        return pen.getCommands(), box.bounds
+
+
+def glyph() -> str:
+    """The prompt drawn as three linked nodes, and the cursor. 512 x 512 space; ink box 103..409 x 114..398."""
+    return (f'<path d="M137 148 267 256 137 364" fill="none" stroke="{BLUE}" stroke-width="44" '
+            f'stroke-linecap="round" stroke-linejoin="round"/>\n'
+            f'<g fill="{BLUE_LIGHT}"><circle cx="137" cy="148" r="34"/><circle cx="267" cy="256" r="34"/>'
+            f'<circle cx="137" cy="364" r="34"/></g>\n'
+            f'<rect x="305" y="330" width="104" height="48" rx="14" fill="{GREEN}"/>')
+
+
+def tile(uid: str, x=24, y=24, size=464, rx=108, stroke=8) -> str:
+    return (f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="#151E2E"/><stop offset="1" stop-color="#0D131D"/></linearGradient></defs>\n'
+            f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="{rx}" fill="url(#{uid})"'
+            + (f' stroke="{BORDER}" stroke-width="{stroke}"' if stroke else "") + "/>")
+
+
+def svg(width: float, height: float, body: str, label: str) -> str:
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n(width)} {n(height)}" width="{n(width)}" '
+            f'height="{n(height)}" role="img" aria-label="{label}">\n{body}\n</svg>\n')
+
+
+def mark_svg() -> str:
+    return svg(512, 512, tile("xt") + "\n" + glyph(), "Xnett")
+
+
+def avatar_svg() -> str:
+    # Full bleed, for GitHub, which rounds the corners itself. The glyph keeps well inside the inscribed circle.
+    return svg(512, 512, tile("xa", 0, 0, 512, 0, 0) + "\n" + glyph(), "Xnett")
+
+
+def favicon_svg() -> str:
+    # The tile fills the square and the glyph is a little larger, for 16 and 32 pixels.
+    body = tile("xf", 0, 0, 512, 112, 0) + f'\n<g transform="translate(256 256) scale(1.12) translate(-256 -256)">{glyph()}</g>'
+    return svg(512, 512, body, "Xnett")
+
+
+def touch_svg() -> str:
+    # Apple touch icon: full bleed, iOS rounds it.
+    body = tile("xi", 0, 0, 512, 0, 0) + f'\n<g transform="translate(256 256) scale(0.9) translate(-256 -256)">{glyph()}</g>'
+    return svg(512, 512, body, "Xnett")
+
+
+def placed_mark(x: float, y: float, size: float, uid: str) -> str:
+    return f'<g transform="translate({n(x)} {n(y)}) scale({size / 512:.5f})">\n{tile(uid)}\n{glyph()}\n</g>'
+
+
+def logos(mono: Face) -> dict[str, str]:
+    out = {}
+    mh = 96
+    d, (x0, y0, x1, y1) = mono.text("xnett", 100, WORDMARK[1], WORDMARK[2])
+    s = 0.56 * mh / (y1 - y0)
+    d, (x0, y0, x1, y1) = mono.text("xnett", 100 * s, WORDMARK[1], WORDMARK[2])
+    gap = 0.28 * mh
+    width = mh + gap + (x1 - x0)
+    for name, ink in (("on-dark", TEXT), ("on-light", INK_LIGHT)):
+        body = placed_mark(0, 0, mh, "xl") + (f'\n<path fill="{ink}" transform="translate({n(mh + gap - x0)} '
+                                              f'{n(mh / 2 - (y0 + y1) / 2)})" d="{d}"/>')
+        out[f"xnett-logo-{name}.svg"] = svg(width, mh, body, "xnett")
+    return out
+
+
+def wave(W: float, H: float, color: str, peak: float) -> str:
+    """Contour lines of dots along the bottom, strongest towards the right."""
+    dots = []
+    for k in range(11):
+        for i in range(0, int(W) + 1, 10):
+            x = i + (k % 2) * 5
+            y = (H - 80 + k * 7 + 14 * math.sin(x / 190 + k * 0.32) + 6 * math.sin(x / 71 + k * 0.6)
+                 - 10 * math.exp(-((x - 0.8 * W) / 220) ** 2))
+            fade = (x / W) ** 1.6 * (1 - k / 12)
+            o = peak * fade
+            if o < 0.03 or y > H - 4:
+                continue
+            dots.append(f'<circle cx="{n(x)}" cy="{n(y)}" r="1.35" fill-opacity="{o:.2f}"/>')
+    return f'<g fill="{color}">' + "".join(dots) + "</g>"
+
+
+def rays(W: float, color: str, peak: float) -> str:
+    out = ['<defs>']
+    lines = []
+    for j, (x, length, width, o) in enumerate(((1090, 210, 1, 1), (1146, 290, 1.5, .8), (1196, 180, 1, .6),
+                                                (1236, 260, 1, .9), (1278, 150, 2, .5))):
+        x2, y2 = x - length * 0.62, length * 0.78
+        out.append(f'<linearGradient id="r{j}" gradientUnits="userSpaceOnUse" x1="{x}" y1="0" x2="{n(x2)}" y2="{n(y2)}">'
+                   f'<stop offset="0" stop-color="{color}" stop-opacity="0"/>'
+                   f'<stop offset=".35" stop-color="{color}" stop-opacity="{peak * o:.3f}"/>'
+                   f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></linearGradient>')
+        lines.append(f'<path d="M{x} -2 L{n(x2)} {n(y2)}" stroke="url(#r{j})" stroke-width="{width}"/>')
+    out.append('</defs>')
+    return "".join(out) + "".join(lines)
+
+
+def banner(mono: Face, inter: Face, light: bool) -> str:
+    W, H = 1280, 400
+    bg0, bg1 = ("#F8FAFC", "#EEF2F7") if light else ("#0B1119", BG)
+    ink, muted = (INK_LIGHT, MUTED_LIGHT) if light else (TEXT, MUTED)
+    parts = [f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{bg0}"/>'
+             f'<stop offset="1" stop-color="{bg1}"/></linearGradient>'
+             f'<radialGradient id="glow" cx="200" cy="200" r="380" gradientUnits="userSpaceOnUse">'
+             f'<stop offset="0" stop-color="{BLUE}" stop-opacity="{.10 if light else .16}"/>'
+             f'<stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></radialGradient>'
+             f'<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">'
+             f'<stop offset="0" stop-color="#FFFFFF" stop-opacity="{.75 if light else .08}"/>'
+             f'<stop offset="1" stop-color="#FFFFFF" stop-opacity="{.35 if light else .02}"/></linearGradient>'
+             f'<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">'
+             f'<stop offset="0" stop-color="{"#94A3B8" if light else "#FFFFFF"}" stop-opacity="{.7 if light else .22}"/>'
+             f'<stop offset="1" stop-color="{"#94A3B8" if light else "#FFFFFF"}" stop-opacity="{.3 if light else .06}"/>'
+             f'</linearGradient>'
+             f'<linearGradient id="div" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{muted}" stop-opacity="0"/>'
+             f'<stop offset=".5" stop-color="{muted}" stop-opacity="{.3 if light else .7}"/><stop offset="1" stop-color="{muted}" '
+             f'stop-opacity="0"/></linearGradient></defs>',
+             f'<rect width="{W}" height="{H}" fill="url(#bg)"/>',
+             f'<rect width="{W}" height="{H}" fill="url(#glow)"/>',
+             rays(W, BLUE_LIGHT if not light else BLUE, .35 if not light else .22),
+             wave(W, H, BLUE_LIGHT if not light else BLUE, .55 if not light else .45)]
+    # The glass tile with the glyph.
+    tx, ty, ts = 104, 104, 192
+    parts.append(f'<rect x="{tx}" y="{ty}" width="{ts}" height="{ts}" rx="46" fill="url(#glass)" stroke="url(#rim)" '
+                 f'stroke-width="1.5"/>')
+    parts.append(f'<g transform="translate({tx + 12} {ty + 12}) scale({(ts - 24) / 512:.5f})">{glyph()}</g>')
+    # Divider, wordmark and tagline.
+    parts.append(f'<rect x="348" y="122" width="1.5" height="156" fill="url(#div)"/>')
+    d, (x0, y0, x1, y1) = mono.text("xnett", 128, WORDMARK[1], WORDMARK[2])
+    parts.append(f'<path fill="{ink}" transform="translate({n(398 - x0)} 214)" d="{d}"/>')
+    d, (x0, y0, x1, y1) = inter.text(TAGLINE, 28, 400, -0.005)
+    parts.append(f'<path fill="{muted}" transform="translate({n(401 - x0)} 270)" d="{d}"/>')
+    return svg(W, H, "\n".join(parts), "xnett: " + TAGLINE)
+
+
+def icons() -> dict[str, str]:
+    """Product icons, 48 x 48, shown at 24: the same tile, each product's own symbol."""
+    def tile48(uid):
+        return (f'<defs><linearGradient id="{uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151E2E"/>'
+                f'<stop offset="1" stop-color="#0D131D"/></linearGradient></defs>'
+                f'<rect x="1" y="1" width="46" height="46" rx="11" fill="url(#{uid})" stroke="{BORDER}" stroke-width="2"/>')
+    out = {}
+    xnloom = (BRAND / "xnloom-mark.svg").read_text().split("\n", 1)[1].rsplit("</svg>", 1)[0]
+    out["xnloom.svg"] = svg(48, 48, tile48("t") + f'<g transform="translate(10 10.56) scale(.28)">{xnloom}</g>', "xnloom")
+    # Model profiles: three sliders, set differently.
+    sliders = "".join(f'<path d="M12 {y}H36" stroke="{BORDER}" stroke-width="3" stroke-linecap="round"/>'
+                      f'<path d="M12 {y}H{k}" stroke="{BLUE}" stroke-width="3" stroke-linecap="round"/>'
+                      f'<circle cx="{k}" cy="{y}" r="4" fill="{BLUE_LIGHT}"/>'
+                      for y, k in ((15, 28), (24, 18), (33, 31)))
+    out["xnloom-model-profiles.svg"] = svg(48, 48, tile48("t") + sliders, "xnloom model profiles")
+    # Skills: a procedure, steps linked in order, the last one done.
+    steps = (f'<path d="M16 14V34" stroke="{BLUE}" stroke-width="3" stroke-linecap="round"/>'
+             f'<g fill="{BLUE_LIGHT}"><circle cx="16" cy="14" r="4"/><circle cx="16" cy="24" r="4"/></g>'
+             f'<circle cx="16" cy="34" r="4" fill="{GREEN}"/>'
+             f'<g stroke="{MUTED}" stroke-width="3" stroke-linecap="round"><path d="M25 14H35"/><path d="M25 24H32"/>'
+             f'<path d="M25 34H34"/></g>')
+    out["xnloom-skills.svg"] = svg(48, 48, tile48("t") + steps, "xnloom skills")
+    # LayerSmith keeps its own identity: its mark (MIT, from its repository) on the same tile.
+    layersmith = (f'<g transform="translate(9 9) scale(.9375)"><path d="M1 6.5H31V13.5H14Z" fill="#67E3F0"/>'
+                  f'<path d="M12 15.5H26V21.5H12Z" fill="#14C2DA"/><path d="M8 23.5H30L31.5 30.5H6.5Z" fill="#0E8FA3"/>'
+                  f'<path d="M22 0 23 2.5 25.5 3.5 23 4.5 22 7 21 4.5 18.5 3.5 21 2.5Z" fill="#F59E0B"/></g>')
+    out["layersmith.svg"] = svg(48, 48, tile48("t") + layersmith, "LayerSmith")
+    return {f"icons/{k}": v for k, v in out.items()}
+
+
+def files(fonts: Path) -> dict[str, str]:
+    mono = Face(fonts / "jetbrains-mono-latin-wght-normal.woff2")
+    inter = Face(fonts / "inter-latin-wght-normal.woff2")
+    out = {"xnett-mark.svg": mark_svg(), "xnett-avatar.svg": avatar_svg(), "favicon.svg": favicon_svg(),
+           "apple-touch-icon.svg": touch_svg(), "xnett-banner.svg": banner(mono, inter, False),
+           "xnett-banner-light.svg": banner(mono, inter, True)}
+    out.update(logos(mono))
+    out.update(icons())
+    return out
+
+
+def optimize() -> None:
+    """Reduce the banner PNGs to 256 colours (dithered), which keeps them small enough for a profile page."""
+    from PIL import Image
+    for name in ("xnett-banner.png", "xnett-banner-light.png"):
+        image = Image.open(BRAND / name).convert("RGB")
+        image.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(
+            BRAND / name, optimize=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fonts", type=Path)
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--optimize", action="store_true", help="after render.mjs: make the banner PNGs smaller (Pillow)")
+    a = ap.parse_args()
+    if a.optimize:
+        optimize()
+        sys.exit()
+    if not a.fonts:
+        ap.error("--fonts is needed")
+    differ = []
+    for rel, text in files(a.fonts).items():
+        path = BRAND / rel
+        if a.check:
+            if not path.exists() or path.read_text() != text:
+                differ.append(rel)
+        else:
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(text)
+    if differ:
+        sys.exit("brand files differ from brand/make.py: " + ", ".join(differ))
