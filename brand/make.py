@@ -37,8 +37,9 @@ GREEN = "#29BC5F"    # --status-ok 142 64% 45%
 INK_LIGHT = "#0B0D12"      # text on light backgrounds
 MUTED_LIGHT = "#55524D"
 
-WORDMARK = ("JetBrains Mono", 700, -0.02)  # family, weight, letter spacing in em
-TAGLINE = "Local-first AI and infrastructure tools."
+WORDMARK = ("Inter", 700, -0.035)  # family, weight, letter spacing in em: "xnett" in the text colour, ".dev" in blue
+TAGLINE = "Engineering without boundaries."
+AREAS = "Local-first AI \u00b7 Linux \u00b7 Infrastructure \u00b7 Open Source"
 
 
 def n(v: float) -> str:
@@ -76,13 +77,28 @@ class Face:
         return pen.getCommands(), box.bounds
 
 
-def glyph() -> str:
-    """The prompt drawn as three linked nodes, and the cursor. 512 x 512 space; ink box 103..409 x 114..398."""
-    return (f'<path d="M137 148 267 256 137 364" fill="none" stroke="{BLUE}" stroke-width="44" '
-            f'stroke-linecap="round" stroke-linejoin="round"/>\n'
-            f'<g fill="{BLUE_LIGHT}"><circle cx="137" cy="148" r="34"/><circle cx="267" cy="256" r="34"/>'
-            f'<circle cx="137" cy="364" r="34"/></g>\n'
-            f'<rect x="305" y="330" width="104" height="48" rx="14" fill="{GREEN}"/>')
+BLUE_DEEP = "#1E63F0"  # the deep end of the X, a blue (no purple)
+BLUE_TOP = "#3CC3F5"   # the light end of the X
+
+
+def glyph(uid: str = "xg") -> str:
+    """The X: four rounded chevrons, two to each arm, a hair of background between them, in one blue gradient from the
+    light top right to the deep bottom left. 512 x 512 space; ink box about 100..412."""
+    c, w, g, length = 256.0, 58.0, 8.0, 158.0
+    off = (w + g) / 2 * math.sqrt(2)
+    k = length / math.sqrt(2)
+    chevrons = (((c, c - off), (-1, -1), (1, -1)),   # top, V
+                ((c, c + off), (-1, 1), (1, 1)),     # bottom, inverted V
+                ((c - off, c), (-1, -1), (-1, 1)),   # left, >
+                ((c + off, c), (1, -1), (1, 1)))     # right, <
+    paths = []
+    for (vx, vy), (ax, ay), (bx, by) in chevrons:
+        paths.append(f'M{n(vx + ax * k)} {n(vy + ay * k)} {n(vx)} {n(vy)} {n(vx + bx * k)} {n(vy + by * k)}')
+    return (f'<defs><linearGradient id="{uid}" gradientUnits="userSpaceOnUse" x1="412" y1="100" x2="100" y2="412">'
+            f'<stop offset="0" stop-color="{BLUE_TOP}"/><stop offset=".5" stop-color="{BLUE}"/>'
+            f'<stop offset="1" stop-color="{BLUE_DEEP}"/></linearGradient></defs>\n'
+            f'<path d="{" ".join(paths)}" fill="none" stroke="url(#{uid})" stroke-width="{n(w)}" '
+            f'stroke-linecap="round" stroke-linejoin="round"/>')
 
 
 def tile(uid: str, x=24, y=24, size=464, rx=108, stroke=8) -> str:
@@ -118,22 +134,27 @@ def touch_svg() -> str:
     return svg(512, 512, body, "Xnett")
 
 
-def placed_mark(x: float, y: float, size: float, uid: str) -> str:
-    return f'<g transform="translate({n(x)} {n(y)}) scale({size / 512:.5f})">\n{tile(uid)}\n{glyph()}\n</g>'
+def wordmark(face: "Face", size: float, ink: str, x: float, baseline: float) -> tuple[str, float]:
+    """"xnett" in ink and ".dev" in blue, set as outlines; returns the paths and the width."""
+    d1, (a0, _, a1, _) = face.text("xnett", size, WORDMARK[1], WORDMARK[2])
+    d2, (b0, _, b1, _) = face.text(".dev", size, WORDMARK[1], WORDMARK[2])
+    gap = size * 0.01
+    out = (f'<path fill="{ink}" transform="translate({n(x - a0)} {n(baseline)})" d="{d1}"/>'
+           f'<path fill="{BLUE}" transform="translate({n(x + (a1 - a0) + gap - b0)} {n(baseline)})" d="{d2}"/>')
+    return out, (a1 - a0) + gap + (b1 - b0)
 
 
-def logos(mono: Face) -> dict[str, str]:
+def logos(face: "Face") -> dict[str, str]:
     out = {}
     mh = 96
-    d, (x0, y0, x1, y1) = mono.text("xnett", 100, WORDMARK[1], WORDMARK[2])
-    s = 0.56 * mh / (y1 - y0)
-    d, (x0, y0, x1, y1) = mono.text("xnett", 100 * s, WORDMARK[1], WORDMARK[2])
-    gap = 0.28 * mh
-    width = mh + gap + (x1 - x0)
+    _, (x0, y0, x1, y1) = face.text("xnett", 100, WORDMARK[1], WORDMARK[2])
+    size = 100 * 0.62 * mh / (y1 - y0)
+    _, (x0, y0, x1, y1) = face.text("xnett", size, WORDMARK[1], WORDMARK[2])
+    gap = 0.26 * mh
     for name, ink in (("on-dark", TEXT), ("on-light", INK_LIGHT)):
-        body = placed_mark(0, 0, mh, "xl") + (f'\n<path fill="{ink}" transform="translate({n(mh + gap - x0)} '
-                                              f'{n(mh / 2 - (y0 + y1) / 2)})" d="{d}"/>')
-        out[f"xnett-logo-{name}.svg"] = svg(width, mh, body, "xnett")
+        words, width = wordmark(face, size, ink, mh + gap, mh / 2 - (y0 + y1) / 2)
+        body = f'<g transform="scale({mh / 512:.5f})">{glyph("xl")}</g>' + "\n" + words
+        out[f"xnett-logo-{name}.svg"] = svg(mh + gap + width, mh, body, "xnett.dev")
     return out
 
 
@@ -193,20 +214,23 @@ def banner(mono: Face, inter: Face, light: bool) -> str:
              f'<rect width="{W}" height="{H}" fill="url(#glow)"/>',
              rays(W, BLUE_LIGHT if not light else BLUE, .35 if not light else .22),
              wave(W, H, BLUE_LIGHT if not light else BLUE, .55 if not light else .45)]
-    # The glass tile with the glyph.
-    tx, ty, ts = 104, 104, 192
-    # Dark: the same tile as the avatar (Ops Center's raised surface), so mark, avatar and banner match.
-    tile = 'url(#tile)' if not light else 'url(#glass)'
-    parts.append(f'<rect x="{tx}" y="{ty}" width="{ts}" height="{ts}" rx="46" fill="{tile}" stroke="url(#rim)" '
-                 f'stroke-width="1.5"/>')
-    parts.append(f'<g transform="translate({tx + 12} {ty + 12}) scale({(ts - 24) / 512:.5f})">{glyph()}</g>')
-    # Divider, wordmark and tagline.
-    parts.append(f'<rect x="348" y="122" width="1.5" height="156" fill="url(#div)"/>')
-    d, (x0, y0, x1, y1) = mono.text("xnett", 128, WORDMARK[1], WORDMARK[2])
-    parts.append(f'<path fill="{ink}" transform="translate({n(398 - x0)} 214)" d="{d}"/>')
-    d, (x0, y0, x1, y1) = inter.text(TAGLINE, 28, 400, -0.005)
-    parts.append(f'<path fill="{muted}" transform="translate({n(401 - x0)} 270)" d="{d}"/>')
-    return svg(W, H, "\n".join(parts), "xnett: " + TAGLINE)
+    # Mark and wordmark on one line, the slogan under it and the areas under that, all centred.
+    ms = 136
+    _, (x0, y0, x1, y1) = inter.text("xnett", 100, WORDMARK[1], WORDMARK[2])
+    size = 100 * 0.62 * 112 / (y1 - y0)
+    _, (x0, y0, x1, y1) = inter.text("xnett", size, WORDMARK[1], WORDMARK[2])
+    _, width = wordmark(inter, size, ink, 0, 0)
+    gap = 22
+    left = (W - (ms + gap + width)) / 2
+    top = 66
+    parts.append(f'<g transform="translate({n(left)} {top}) scale({ms / 512:.5f})">{glyph("xb")}</g>')
+    words, _ = wordmark(inter, size, ink, left + ms + gap, top + ms / 2 - (y0 + y1) / 2)
+    parts.append(words)
+    d, (x0, y0, x1, y1) = inter.text(TAGLINE, 46, 700, -0.015)
+    parts.append(f'<path fill="{ink}" transform="translate({n((W - (x1 - x0)) / 2 - x0)} 262)" d="{d}"/>')
+    d, (x0, y0, x1, y1) = inter.text(AREAS, 24, 400, 0)
+    parts.append(f'<path fill="{muted}" transform="translate({n((W - (x1 - x0)) / 2 - x0)} 312)" d="{d}"/>')
+    return svg(W, H, "\n".join(parts), "xnett.dev: " + TAGLINE)
 
 
 # xnloom's own mark colours (dark to light) -> Ops Center: primary 199 89% 30/38/48%, sky 199 89% 58%
@@ -254,7 +278,7 @@ def files(fonts: Path) -> dict[str, str]:
     out = {"xnett-mark.svg": mark_svg(), "xnett-avatar.svg": avatar_svg(), "favicon.svg": favicon_svg(),
            "apple-touch-icon.svg": touch_svg(), "xnett-banner.svg": banner(mono, inter, False),
            "xnett-banner-light.svg": banner(mono, inter, True)}
-    out.update(logos(mono))
+    out.update(logos(inter))
     out.update(icons())
     return out
 

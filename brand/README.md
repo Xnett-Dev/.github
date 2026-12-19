@@ -1,13 +1,14 @@
 # Brand
 
-**Xnett** is the main brand; its products (xnloom, LayerSmith) keep identities of their own. The organisation is written
-Xnett in text; the wordmark is lower case, `xnett`.
+**xnett.dev** is the visual brand, **Xnett-Dev** the GitHub organisation, and the official website is the one linked on
+the organisation's page. Products (xnloom, LayerSmith) keep identities of their own. In text the organisation is written Xnett; the wordmark
+is lower case, `xnett.dev`, with `.dev` in blue. The slogan is **Engineering without boundaries.**
 
 ## The mark
 
-A terminal prompt, `>_`, drawn as three linked nodes and a cursor: the command line and the machines it reaches. At 16
-pixels the nodes merge into the strokes and the mark still reads as a prompt. It is built from nodes where xnloom's mark is
-woven from strands, so the two sit together without repeating each other.
+The blue X: four rounded chevrons, two to each arm, with a hair of background between them, in one gradient from light
+sky blue at the top right to deep blue at the bottom left. Paths that meet from every direction: models, tools, machines and
+people brought together. At 16 pixels the gaps close and it still reads as an X.
 
 ## Files
 
@@ -36,9 +37,10 @@ The same colours as the interfaces of the Xnett products: neutral black surfaces
 | Border | `#383838` | lines, the tile's edge |
 | Text | `#E9E9E7` | the wordmark and text on dark |
 | Muted | `#A19F9B` | the tagline, secondary text |
-| Blue | `#0DA2E7` | the mark's links |
-| Light blue | `#35B7F3` | the mark's nodes, the banner's dots and light |
-| Green | `#29BC5F` | the cursor, and little else |
+| Blue | `#0DA2E7` | the middle of the mark's gradient, `.dev` in the wordmark, links |
+| Light blue | `#3CC3F5` / `#35B7F3` | the light end of the mark, the banner's dots and light |
+| Deep blue | `#1E63F0` | the deep end of the mark |
+| Green | `#29BC5F` | "ok", and little else |
 | Ink on light | `#0B0D12`, muted `#55524D` | the wordmark and text on light |
 
 Accents are used sparingly. No purple, no gradient or glow on the wordmark.
@@ -47,8 +49,9 @@ Accents are used sparingly. No purple, no gradient or glow on the wordmark.
 
 | Where | Font |
 |---|---|
-| The wordmark | JetBrains Mono, weight 700, letter spacing -0.02em, lower case |
-| Taglines and text | Inter, weight 400 |
+| The wordmark | Inter, weight 700, letter spacing -0.035em, lower case |
+| The slogan | Inter, weight 700 |
+| Other text | Inter, weight 400 |
 
 Both are under the SIL Open Font License 1.1. In the logo and banner files the text is drawn as outlines, so they look the
 same where the fonts are not installed.
@@ -56,7 +59,7 @@ same where the fonts are not installed.
 ## Use
 
 - Give the mark room of at least a quarter of its width on every side. Do not recolour, outline, rotate or stretch it.
-- On light backgrounds use the mark on its dark tile, and `xnett-logo-on-light.svg`.
+- The mark keeps its gradient on dark and light backgrounds; on light ones use `xnett-logo-on-light.svg`.
 - Smallest sizes: the mark 16 pixels, the logo 20 pixels high.
 
 ## Making the files
@@ -64,9 +67,8 @@ same where the fonts are not installed.
 `make.py` draws every SVG; `render.mjs` draws the PNG files from them with Playwright's Chromium:
 
 ```
-python brand/make.py --fonts DIR     # DIR holds jetbrains-mono-latin-wght-normal.woff2 and inter-latin-wght-normal.woff2
+python brand/make.py --fonts DIR     # DIR holds inter-latin-wght-normal.woff2 (and jetbrains-mono-latin-wght-normal.woff2)
 node brand/render.mjs                # PLAYWRIGHT_FROM=<a package.json> if Playwright is installed elsewhere
-python brand/make.py --optimize      # the banner PNGs to 256 colours
 python brand/make.py --fonts DIR --check
 ```
 
