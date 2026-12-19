@@ -23,7 +23,7 @@ technology.
   </tr>
   <tr>
     <td width="40" align="center" valign="top"><img src="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/icons/layersmith.svg" width="24" height="24" alt=""></td>
-    <td valign="top"><b>LayerSmith</b><br>A self-hosted web interface for building OCI container images without writing Containerfiles by hand.<br><sub>Released, MIT · <a href="https://github.com/r0lfi/layersmith">r0lfi/layersmith</a></sub></td>
+    <td valign="top"><b>LayerSmith</b><br>A self-hosted web interface for building OCI container images without writing Containerfiles by hand.<br><sub>Released, MIT · <a href="https://github.com/Xnett-Dev/layersmith">Xnett-Dev/layersmith</a></sub></td>
   </tr>
 </table>
 
