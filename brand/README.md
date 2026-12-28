@@ -1,7 +1,7 @@
 # Brand
 
 **xnett.dev** is the visual brand, **Xnett-Dev** the GitHub organisation, and the official website is the one linked on
-the organisation's page. Products (xnloom, LayerSmith) keep identities of their own. In text the organisation is written Xnett; the wordmark
+the organisation's page. Products (goolux, LayerSmith) keep identities of their own. In text the organisation is written Xnett; the wordmark
 is lower case, `xnett.dev`, with `.dev` in blue. The slogan is **Engineering without boundaries.**
 
 ## The mark
@@ -21,10 +21,11 @@ people brought together. At 16 pixels the gaps close and it still reads as an X.
 | `xnett-logo-on-dark.svg`, `xnett-logo-on-light.svg` | mark and wordmark side by side |
 | `xnett-banner.svg`, `xnett-banner.png` | the head of the organisation's profile, 1280 × 400 (PNG at 2×) |
 | `xnett-banner-light.svg`, `xnett-banner-light.png` | the same for GitHub's light theme |
-| `icons/` | 48 × 48 product icons, shown at 24: one tile, each product's own symbol |
-| `xnloom-mark.svg`, `xnloom-mark-512.png`, `xnloom-logo-on-dark.svg`, `xnloom-logo-on-light.svg` | xnloom's logo, copied from the xnloom repository, where it is made |
+| `icons/` | Product and library icons displayed at 24 pixels. The goolux icon uses the original 32-pixel micro artwork. |
+| `goolux-mascot-transparent.svg`, `goolux-mark-512.png`, `goolux-logo-on-dark.svg`, `goolux-logo-on-light.svg` | Original [goolux artwork](https://github.com/Xnett-Dev/goolux/tree/main/brand) |
 
-The LayerSmith icon is LayerSmith's own mark (MIT, from its repository) on the shared tile; it and the xnloom mark are drawn here in the same Ops Center blues as the rest.
+Copy these four files unchanged from the goolux repository. Copy `goolux-micro.svg` to `icons/goolux.svg`.
+Keep the original colours and proportions. The LayerSmith icon uses its own mark (MIT) on the shared tile.
 
 ## Colours
 
@@ -64,7 +65,7 @@ same where the fonts are not installed.
 
 ## Making the files
 
-`make.py` draws every SVG; `render.mjs` draws the PNG files from them with Playwright's Chromium:
+Use `make.py` for the Xnett, LayerSmith and library SVGs. Use `render.mjs` for Xnett PNGs with Playwright's Chromium.
 
 ```
 python brand/make.py --fonts DIR     # DIR holds inter-latin-wght-normal.woff2 (and jetbrains-mono-latin-wght-normal.woff2)

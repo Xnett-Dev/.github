@@ -2,9 +2,9 @@
 
 The intended order of the repositories pinned on the organisation's profile:
 
-1. `xnloom`
-2. `xnloom-model-profiles`
-3. `xnloom-skills`
+1. `goolux`
+2. `goolux-model-profiles`
+3. `goolux-skills`
 4. `layersmith`
 5. `.github`
 
