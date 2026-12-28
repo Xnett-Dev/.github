@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Goolux">
+
+
+<g class="gx-lift" transform="translate(0 0)"><path d="M3 6Q5 1 10 2L16 3L19 0Q27 4 26 14L24 20Q28 30 18 32Q8 32 10 26Q2 27 4 23Q6 20 13 20L14 18Q3 21 2 16Q1 12 9 11L8 5Z" fill="#19a9ff" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" /><path d="M6 18C12 20 16 13 19 14L15 21H6Z" fill="#06101d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" /><path d="M10 24H22Q18 27 9 26Z" fill="#06101d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" /><g class="gx-blink" ><path fill="#06101d" d="M8 6Q14 1 16 5Q23 1 24 8V14H8Z"/><path fill="#f2f1ee" d="M10 6H16V12H10ZM18 6H22V12H18Z"/><path fill="#06101d" d="M12 10h2v2h-2ZM18 10h2v2h-2Z"/></g></g>
+</svg>

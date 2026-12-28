@@ -33,38 +33,26 @@ Xnett-Dev is the home of our open-source projects, experimental technologies and
 
 <table>
   <tr>
-    <td width="40" align="center" valign="top"><img src="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/icons/xnloom.svg" width="24" height="24" alt=""></td>
+    <td width="40" align="center" valign="top"><img src="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/icons/goolux.svg" width="24" height="24" alt=""></td>
     <td valign="top">
-      <b>xnloom</b> · <i>Intelligence, woven together.</i><br>
-      A local-first, model-agnostic AI harness and workspace designed to bring language models, memory, skills, tools and
-      agents together into one adaptable system. xnloom is being developed to help users get more out of their AI models,
-      whether they run on personal hardware, self-hosted inference servers or commercial AI providers.<br><br>
-      Focus: desktop, CLI and terminal interfaces · local and remote AI models · persistent memory and reusable skills ·
-      adaptive context engineering · intelligent model routing · agent orchestration and tool execution · multi-session
-      workspaces · optional self-learning · model-specific optimization · user-controlled data and privacy.<br><br>
-      Our goal is not simply to build another AI chat application, but to build an intelligent software layer that improves
-      how AI models understand, execute and complete real-world tasks.<br>
-      <sub>Status: active development — public release planned</sub>
+      <b><a href="https://github.com/Xnett-Dev/goolux">goolux</a></b> · <i>Your models. Your memory. Your intelligence.</i><br>
+      Run an AI assistant on your own computer. Work in the desktop app, a browser, the terminal interface or the command line.
+      Choose a local model or a provider, open a project and review proposed changes before applying them.<br>
+      <sub><a href="https://github.com/Xnett-Dev/goolux/releases">Linux alpha releases</a> · Apache-2.0</sub>
     </td>
   </tr>
   <tr>
-    <td width="40" align="center" valign="top"><img src="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/icons/xnloom-skills.svg" width="24" height="24" alt=""></td>
+    <td width="40" align="center" valign="top"><img src="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/icons/goolux-skills.svg" width="24" height="24" alt=""></td>
     <td valign="top">
-      <b>xnloom skills</b><br>
-      A reusable and extensible collection of skills, tools and working procedures for AI agents, designed to help models
-      perform practical tasks more reliably through structured knowledge, established workflows and tested execution
-      strategies.<br>
-      <sub>Status: in development</sub>
+      <b><a href="https://github.com/Xnett-Dev/goolux/tree/main/src/xnloom/skills/builtin">goolux skills</a></b><br>
+      Browse the reusable instructions, templates and examples included with goolux.
     </td>
   </tr>
   <tr>
-    <td width="40" align="center" valign="top"><img src="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/icons/xnloom-model-profiles.svg" width="24" height="24" alt=""></td>
+    <td width="40" align="center" valign="top"><img src="https://raw.githubusercontent.com/Xnett-Dev/.github/main/brand/icons/goolux-model-profiles.svg" width="24" height="24" alt=""></td>
     <td valign="top">
-      <b>xnloom model profiles</b><br>
-      A collection of model-specific configurations, context strategies, prompt optimizations and evaluation-driven
-      improvements, to help users achieve better results from their chosen models, with particular attention to efficient
-      local inference and smaller language models.<br>
-      <sub>Status: in development</sub>
+      <b><a href="https://github.com/Xnett-Dev/goolux/tree/main/src/xnloom/routing/profiles">goolux model profiles</a></b><br>
+      Explore the context windows and sampling settings included for different model families.
     </td>
   </tr>
   <tr>
